@@ -4,11 +4,12 @@ import android.app.AlarmManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
-import com.example.myandroidhelloworld.data.Task
+import com.example.myandroidhelloworld.data.TodoItem
+import java.util.concurrent.TimeUnit
 
 object ReminderManager {
 
-    fun setReminder(context: Context, task: Task) {
+    fun setReminder(context: Context, task: TodoItem) {
         val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
 
         val intent = Intent(context, ReminderBroadcastReceiver::class.java).apply {
@@ -17,13 +18,13 @@ object ReminderManager {
 
         val pendingIntent = PendingIntent.getBroadcast(
             context,
-            task.id, // Use task ID as a unique request code
+            task.id,
             intent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
-        // Remind 1 day before due date
-        val reminderTime = task.dueDate - 24 * 60 * 60 * 1000
+        // Remind 1 day before the deadline
+        val reminderTime = task.deadline - TimeUnit.DAYS.toMillis(1)
 
         if (reminderTime > System.currentTimeMillis()) {
             alarmManager.setExact(
@@ -34,7 +35,7 @@ object ReminderManager {
         }
     }
 
-    fun cancelReminder(context: Context, task: Task) {
+    fun cancelReminder(context: Context, task: TodoItem) {
         val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
         val intent = Intent(context, ReminderBroadcastReceiver::class.java)
         val pendingIntent = PendingIntent.getBroadcast(
@@ -45,6 +46,7 @@ object ReminderManager {
         )
         if (pendingIntent != null) {
             alarmManager.cancel(pendingIntent)
+            pendingIntent.cancel()
         }
     }
 }
